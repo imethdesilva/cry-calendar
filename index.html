@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cry Calendar 2026 | Professional Sadness</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;500;700&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 for cool popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Canvas Confetti for "Sad Confetti" -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.2);
+            --glass-heavy: rgba(255, 255, 255, 0.4);
+            --accent: #3a86ff;
+            --pink: #ff006e;
+            --dark: #2b2d42;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            margin: 0;
+            background: linear-gradient(45deg, #a5d6ff, #f6cdff, #a5d6ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Login Section */
+        #auth-container {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+
+        .login-gif { width: 100%; border-radius: 20px; margin-bottom: 20px; }
+
+        input {
+            width: 80%;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            background: white;
+            margin-bottom: 20px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+        }
+
+        button:hover { transform: scale(1.05); background: var(--pink); }
+
+        /* Main App Interface */
+        #app-container { display: none; padding: 20px; }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--glass-heavy);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .stat-card h2 { margin: 0; font-size: 2.5rem; color: var(--pink); }
+
+        .calendar-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .month {
+            background: var(--glass);
+            border-radius: 25px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: 0.3s;
+        }
+
+        .month:hover { background: var(--glass-heavy); }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 5px; }
+        th { font-size: 0.8rem; opacity: 0.6; }
+        td {
+            height: 45px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            background: rgba(255,255,255,0.3);
+            transition: 0.2s;
+        }
+
+        td:hover:not(.empty) { background: white; transform: translateY(-3px); }
+
+        .has-cry {
+            background: var(--pink) !important;
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 0, 110, 0.4);
+        }
+
+        /* Falling Teardrop Animation */
+        .tear {
+            position: fixed;
+            top: -20px;
+            z-index: -1;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(105vh); }
+        }
+
+        .export-btn { background: #4caf50; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="auth-container">
+        <div class="glass-card">
+            <img src="https://media.tenor.com/T0T_vjLqMscAAAAM/anime-cry.gif" class="login-gif">
+            <h1 style="margin: 0;">Cry Calendar</h1>
+            <p style="opacity: 0.7;">Year 2026 Edition</p>
+            <input type="email" id="userEmail" placeholder="Enter your email...">
+            <button onclick="handleLogin()">Login to My Sadness</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app-container">
+        <div class="navbar">
+            <h2 style="margin:0;">😭 Cry Dashboard</h2>
+            <div id="userInfo"></div>
+            <div>
+                <button class="export-btn" onclick="exportData()">💾 Export My Tears</button>
+                <button onclick="location.reload()" style="background:#888">Logout</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p>Tissues Used 🧻</p>
+                <h2 id="statTissues">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Most Emotional Month 📅</p>
+                <h2 id="statMonth" style="font-size: 1.5rem; line-height: 2.5rem;">None</h2>
+            </div>
+            <div class="stat-card">
+                <p>Cry Streak 🔥</p>
+                <h2 id="statStreak">0 Days</h2>
+            </div>
+        </div>
+
+        <div class="calendar-container" id="calendarBody"></div>
+    </div>
+
+    <script>
+        let currentEmail = "";
+        let db = JSON.parse(localStorage.getItem('cryDB')) || {};
+
+        function handleLogin() {
+            const email = document.getElementById('userEmail').value;
+            if(!email.includes('@')) return Swal.fire('Error', 'Invalid email lol', 'error');
+            
+            currentEmail = email;
+            document.getElementById('auth-container').style.display = 'none';
+            document.getElementById('app-container').style.display = 'block';
+            document.getElementById('userInfo').innerHTML = `Tracking tears for: <b>${email}</b>`;
+            
+            renderCalendar();
+            updateStats();
+            startRain();
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendarBody');
+            container.innerHTML = '';
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            
+            months.forEach((m, idx) => {
+                let html = `<div class="month"><h3>${m}</h3><table><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr><tr>`;
+                
+                const firstDay = new Date(2026, idx, 1).getDay();
+                const daysInMonth = new Date(2026, idx + 1, 0).getDate();
+
+                for(let i=0; i<firstDay; i++) html += `<td class="empty" style="background:transparent"></td>`;
+                
+                for(let d=1; d<=daysInMonth; d++) {
+                    const dateKey = `${m}-${d}`;
+                    const cryEntry = (db[currentEmail] && db[currentEmail][dateKey]) ? 'has-cry' : '';
+                    html += `<td class="${cryEntry}" onclick="editDay('${dateKey}')">${d}</td>`;
+                    if((d + firstDay) % 7 === 0) html += '</tr><tr>';
+                }
+                html += '</tr></table></div>';
+                container.innerHTML += html;
+            });
+        }
+
+        async function editDay(dateKey) {
+            const existingReason = (db[currentEmail] && db[currentEmail][dateKey]) || "";
+            
+            const { value: text } = await Swal.fire({
+                title: `Date: ${dateKey}, 2026`,
+                input: 'textarea',
+                inputLabel: 'Why are we crying?',
+                inputValue: existingReason,
+                inputPlaceholder: 'My pizza fell upside down...',
+                showCancelButton: true,
+                confirmButtonText: 'Save Tear 💧',
+                background: '#f8f9fa',
+                footer: '<img src="https://media.tenor.com/Cg9by087v7IAAAAM/cat-crying.gif" width="50">'
+            });
+
+            if (text !== undefined) {
+                if(!db[currentEmail]) db[currentEmail] = {};
+                
+                if(text.trim() === "") delete db[currentEmail][dateKey];
+                else {
+                    db[currentEmail][dateKey] = text;
+                    // Dramatic teardrop confetti!
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#3a86ff', '#ffffff'] });
+                }
+
+                localStorage.setItem('cryDB', JSON.stringify(db));
+                renderCalendar();
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            const myCries = db[currentEmail] || {};
+            const count = Object.keys(myCries).length;
+            document.getElementById('statTissues').innerText = count;
+
+            // Find most emotional month
+            const monthCounts = {};
+            Object.keys(myCries).forEach(key => {
+                const m = key.split('-')[0];
+                monthCounts[m] = (monthCounts[m] || 0) + 1;
+            });
+            const topMonth = Object.keys(monthCounts).reduce((a, b) => monthCounts[a] > monthCounts[b] ? a : b, "None");
+            document.getElementById('statMonth').innerText = topMonth;
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db[currentEmail]));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "my_2026_tears.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function startRain() {
+            setInterval(() => {
+                const tear = document.createElement('div');
+                tear.className = 'tear';
+                tear.innerHTML = '💧';
+                tear.style.left = Math.random() * 100 + 'vw';
+                tear.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                tear.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                tear.style.opacity = Math.random();
+                document.body.appendChild(tear);
+                setTimeout(() => tear.remove(), 4000);
+            }, 400);
+        }
+    </script>
+</body>
+</html>
